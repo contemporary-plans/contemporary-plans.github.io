@@ -1,561 +1,348 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contemporary Plans</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contemporary Plans — Architecture Studio</title>
+  <meta name="description" content="Contemporary Plans is a residential architecture studio. Explore our houses room by room, from first light to night.">
+  <meta name="theme-color" content="#f8f5ee">
+  <link rel="icon" href="data:,">
+  <style>
+    @font-face { font-family: Cormorant; src: url("fonts/cormorant.woff") format("woff"); font-display: swap }
+    @font-face { font-family: Cormorant; src: url("fonts/cormorant-italic.woff") format("woff"); font-style: italic; font-display: swap }
+    @font-face { font-family: "DM Sans"; src: url("fonts/dm-sans.woff") format("woff"); font-display: swap }
+
+    :root {
+      --paper: #f8f5ee;
+      --ink: #302c25;
+      --muted: #665e53;
+      --accent: #894c28;
+      --line: #cfc7b9;
+      --serif: Cormorant, "Times New Roman", serif;
+      --side: clamp(1.375rem, 4.7vw, 6.25rem);
+      --gap: clamp(1.5rem, 2.45vw, 3.125rem);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, h3, p { margin: 0; font-weight: 400 }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.5 "DM Sans", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page { width: min(100% - var(--side) * 2, 108rem); margin-inline: auto }
+    a, button { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent }
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button, a { transition: color .22s ease }
+    button:hover, a:hover { color: var(--accent) }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+    svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+    img { display: block; width: 100%; height: auto }
+    [hidden] { display: none !important }
+    .masthead, .heading, .views, .styles, footer { display: flex; align-items: center }
+    footer { justify-content: space-between }
+    .masthead {
+      min-height: clamp(6rem, 7.6vw, 8.5rem);
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { font: 400 clamp(2.15rem, 3.3vw, 3.8rem)/1 var(--serif); letter-spacing: -.05em; padding-bottom: .07em }
+
+    /* Filter one gallery by the words in each project’s data-style attribute. */
+    .choice {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .styles { order: 2; gap: clamp(.7rem, 1vw, 1.2rem); font-size: 1rem }
+    .filter-label {
+      display: inline-flex;
+      align-items: center;
+      gap: .38rem;
+      margin-right: .38rem;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    .styles label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: color .2s ease;
+    }
+    .styles .dot { width: .22em; height: .22em; border-radius: 50%; background: var(--muted) }
+    .styles label:hover { color: var(--accent) }
+    .styles label::after {
+      content: "";
+      position: absolute;
+      bottom: .28rem;
+      width: 100%;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .24s;
+    }
+    #show-all:checked ~ .heading [for="show-all"],
+    #show-modern:checked ~ .heading [for="show-modern"],
+    #show-classic:checked ~ .heading [for="show-classic"] { color: var(--accent) }
+    #show-all:checked ~ .heading [for="show-all"]::after,
+    #show-modern:checked ~ .heading [for="show-modern"]::after,
+    #show-classic:checked ~ .heading [for="show-classic"]::after { transform: scaleX(1) }
+    #show-all:focus-visible ~ .heading [for="show-all"],
+    #show-modern:focus-visible ~ .heading [for="show-modern"],
+    #show-classic:focus-visible ~ .heading [for="show-classic"] { outline: 2px solid var(--accent); outline-offset: 3px }
+    #show-modern:checked ~ .projects .project:not([data-style~="modern"]),
+    #show-classic:checked ~ .projects .project:not([data-style~="classic"]) { display: none }
+
+    /* Studio introduction */
+    .introduction {
+      padding-block: clamp(3rem, 4.6vw, 5.875rem) clamp(2.625rem, 4.2vw, 5.5rem);
+    }
+    .introduction p {
+      font: 400 clamp(2rem, 3.58vw, 4.25rem)/1.16 var(--serif);
+      letter-spacing: -.029em;
+      text-wrap: balance;
+    }
+    em { color: var(--accent) }
+
+    /* Project gallery */
+    .heading { gap: 1.6rem; margin-bottom: clamp(.9rem, 1.25vw, 1.6rem) }
+    .label {
+      font: 400 .875rem/1.5 "DM Sans", Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: var(--ink);
+    }
+    .heading::before { content: ""; flex: 1; height: 1px; background: var(--line); order: 1 }
+    .views { order: 3; margin-right: -.68rem }
+    .views::before { content: ""; height: 1.2rem; width: 1px; margin-right: .85rem; background: var(--line) }
+    .views button { display: grid; place-items: center; width: 44px; color: var(--muted) }
+    .views button[aria-pressed="true"], .views button:hover { color: var(--accent) }
+    .views svg { width: 22px; stroke-linecap: square; stroke-linejoin: miter }
+    .views button[aria-pressed="true"] rect { fill: currentColor; stroke: none }
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2.5rem, 4.4vw, 5.25rem) var(--gap);
+    }
+    .project {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "image image" "title action" "description description";
+      align-content: start;
+      align-items: center;
+      gap: .55rem 1rem;
+    }
+    .cover {
+      display: block;
+      grid-area: image;
+      width: 100%;
+      aspect-ratio: 1.73;
+      overflow: hidden;
+      background: var(--line);
+      margin-bottom: .45rem;
+    }
+    .cover img { height: 100%; object-fit: cover; transition: transform .95s cubic-bezier(.22,.62,.25,1) }
+    .caption { display: contents }
+    .caption p {
+      grid-area: description;
+      font-size: clamp(1rem, 1.08vw, 1.15rem);
+      line-height: 1.55;
+      color: var(--muted);
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+    .project h3 { grid-area: title; font: 400 clamp(2rem, 2.75vw, 3.4rem)/1.08 var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere }
+    .project::after {
+      content: "View project";
+      grid-area: action;
+      font-size: .9rem;
+      color: var(--muted);
+      padding-top: .2em;
+      border-bottom: 1px solid var(--line);
+      transition: border-color .25s, color .25s;
+    }
+    .project:is(:hover, :focus-visible)::after { color: var(--accent); border-color: currentColor }
+    @media (hover: hover) { .project:hover img { transform: scale(1.032) } }
+    .projects.list { grid-template-columns: minmax(0, 1fr); gap: 1.5rem }
+    .list .project {
+      grid-template-columns: clamp(10rem, 17vw, 17rem) minmax(0, 1fr) auto;
+      grid-template-areas: "image caption action";
+      column-gap: var(--gap);
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .list .caption { display: block; grid-area: caption }
+    .list .caption p { margin-top: .5rem; max-width: 67ch }
+    .list .cover { margin-bottom: 0 }
+    footer {
+      margin-top: clamp(4.5rem, 7vw, 9rem);
+      border-top: 1px solid var(--line);
+      padding: 1.5rem 0 2.1rem;
+      font-size: .875rem;
+      color: var(--muted);
+    }
+    footer a { padding-block: .6rem }
+
+    @media (max-width: 960px) {
+      .introduction p { font-size: clamp(1.95rem, 4.1vw, 2.15rem) }
+      .masthead { min-height: 5.5rem }
+    }
+    @media (max-width: 740px) {
+      .masthead { min-height: 4.875rem }
+      h1 { font-size: clamp(1.8rem, 5.75vw, 2.3rem) }
+      .styles { font-size: .95rem; gap: .9rem }
+      .introduction { padding-block: 2.75rem 2rem }
+      .introduction p { font-size: clamp(1.875rem, 5.1vw, 2.25rem) }
+      .projects { grid-template-columns: 1fr }
+      .heading { gap: 1.04rem; margin-bottom: .7rem }
+      .label { font-size: .797rem; letter-spacing: .14em }
+      .project { row-gap: .5rem }
+      .cover { margin-bottom: .25rem }
+      .project::after { font-size: .875rem }
+      .list .project {
+        grid-template-columns: 30% minmax(0, 1fr);
+        grid-template-areas: "image title" "description description";
+        gap: .85rem 1.25rem;
+      }
+      .list .caption { display: contents }
+      .list .caption p { margin-top: 0 }
+      .list .project h3 { font-size: 1.8rem }
+      .list .project::after { display: none }
+      footer { margin-top: 3.5rem; font-size: .8125rem; padding-block: 1.1rem }
+    }
+    @media (max-width: 590px) {
+      :root { --side: 5.15vw }
+      .masthead { min-height: 5.1rem }
+      h1 { font-size: clamp(1.85rem, 8.1vw, 2.2rem) }
+      .heading { flex-wrap: wrap; row-gap: 0 }
+      .styles { order: 4; flex-basis: 100%; font-size: .95rem; gap: .77rem }
+      .views::before { display: none }
+      .introduction { padding-block: 2.2rem 1.4rem }
+      .introduction p { font-size: clamp(1.65rem, 7.45vw, 2.05rem) }
+      .cover { aspect-ratio: 1.55 }
+    }
+    @media (max-width: 380px) {
+      .styles { gap: .52rem }
+      .heading { column-gap: .6rem }
+    }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+  </style>
 </head>
 <body>
-    <header>
-        <img alt="main" src="main.png" class="visualized" />
-        <h1 class="visualized">Contemporary Plans</h1>
-        <p class="visualized"><strong>Timeless elegance and refined luxury.</strong></p>
-        <p class="visualized">Each space thoughtfully balances beauty, functionality, and meticulous detail, resulting in spaces that transcend mere shelter to become lasting expressions of sophistication.</p>
-        <nav class="visualized">
-            <a href="#modern">Modern</a> • <a href="#classic">Classic</a> • <a href="#contact">Contact</a>
-        </nav>
+  <div class="page" id="top">
+    <header class="masthead">
+      <h1>Contemporary Plans</h1>
     </header>
+
     <main>
-        <header id="modern">
-            <img alt="modern" src="modern.png" class="visualized" />
-            <h2 class="visualized">Modern</h2>
-            <p class="visualized"><strong>Our modern spaces embody clarity, innovation, and subtlety.</strong></p>
-            <p class="visualized">With clean lines, open layouts, and abundant natural light, these minimalist yet expressive spaces foster tranquility and seamlessly connect with their surroundings.</p>
-            <p class="visualized"><a href="#">↑</a></p>
-        </header>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop33" src="1A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop33" src="1B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="2.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="3.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="4.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop33" src="5.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="6.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop30" src="7A.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop30" src="7B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop30" src="7C.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop33" src="8.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="9.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="10.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="11.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="12.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="13.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="14.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="15.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop25" src="16.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="17A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop15" src="17B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="18.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop33" src="19.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="20.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop18" src="21.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop35" src="22.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop24" src="23.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="24.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop18" src="25.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop26" src="26.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop37" src="40A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop37" src="40B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop22" src="41A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop22" src="41B.png" />
-                <img alt="contemporary residence" class="scaled visualized crop22" src="41C.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop40" src="42.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop27" src="43.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop33" src="44.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop35" src="45.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="46.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop7" src="47.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop12" src="48.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop25" src="49A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop25" src="49B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop11" src="50.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="51.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop24" src="52.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop14" src="53.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop29" src="54.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop28" src="55.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="56A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop15" src="56B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop16" src="57.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop13" src="58A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop13" src="58B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop8" src="59.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop33" src="60.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop6" src="61.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop41" src="62.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop11" src="63.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop13" src="64.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop19" src="70.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop26" src="71.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop11" src="72.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop17" src="73.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="74.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop17" src="75.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop99" src="81.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="88.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="89.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="90.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="93.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="94.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="95.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="97.png" />
-            </figure>
-        </section>
-        <header id="classic">
-            <img alt="classic" src="classic.png" class="visualized" />
-            <h2 class="visualized">Classic</h2>
-            <p class="visualized"><strong>Our classic spaces embody timeless simplicity.</strong></p>
-            <p class="visualized">Enriched by artisanal details and balanced proportions, they gracefully blend historical charm with contemporary luxury, offering enduring elegance and gracious living.</p>
-            <p class="visualized"><a href="#">↑</a></p>
-        </header>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop24" src="27.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop26" src="28.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop17" src="29.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop24" src="30.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop4" src="31.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop35" src="32.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop30" src="33.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="34.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop21" src="35.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop14" src="36.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop27" src="37.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="38.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop20" src="39.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop21" src="65.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop20" src="66.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="67.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop14" src="68.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop25" src="69.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="76A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop10" src="76B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="77A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop10" src="77B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop30" src="78.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop13" src="79A.png" />
-                <img alt="contemporary residence" class="scaled visualized crop13" src="79B.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop15" src="80.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop13" src="82.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop8" src="83.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="84.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop1" src="85.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop99" src="86.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="87.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="91.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop10" src="92.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="96A.png" />
-            </figure>
-        </section>
-        <section>
-            <figure class="wrapper">
-                <img alt="contemporary residence" class="scaled visualized crop5" src="96B.png" />
-            </figure>
-        </section>
-        <header id="contact">
-            <img alt="contact" src="contact.png" class="visualized" />
-            <h2 class="visualized">Contact</h2>
-            <p class="visualized"><strong>Bespoke contemporary plans.</strong></p>
-            <p class="visualized">We create no more than ten spaces per year, offering a truly bespoke and discreet service for those seeking uncompromising exclusivity.</p>
-            <p class="visualized"><a href="mailto:contemporaryplans@proton.me">Email</a></p>
-        </header>
+      <section class="introduction" aria-label="The studio">
+        <p>Each space thoughtfully balances beauty, functionality, and meticulous detail, resulting in spaces that transcend mere shelter to become lasting expressions of sophistication.</p>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-heading">
+        <input class="choice" type="radio" name="project-style" aria-describedby="filter-label" id="show-all" value="all" aria-controls="gallery" autocomplete="off" checked>
+        <input class="choice" type="radio" name="project-style" aria-describedby="filter-label" id="show-modern" value="modern" aria-controls="gallery" autocomplete="off">
+        <input class="choice" type="radio" name="project-style" aria-describedby="filter-label" id="show-classic" value="classic" aria-controls="gallery" autocomplete="off">
+        <div class="heading">
+          <h2 class="label" id="projects-heading">Projects</h2>
+          <div class="styles">
+            <span class="filter-label" id="filter-label">
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h18l-7 8v5l-4 2v-7z"/>
+              </svg>
+              Filter
+            </span>
+            <label for="show-all">All</label>
+            <span class="dot" aria-hidden="true"></span>
+            <label for="show-modern">Modern</label>
+            <span class="dot" aria-hidden="true"></span>
+            <label for="show-classic">Classic</label>
+          </div>
+          <div class="views" role="group" aria-label="Project layout" hidden>
+            <button type="button" aria-label="Grid view" title="Grid view" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="8" height="8"/><rect x="14" y="2" width="8" height="8"/>
+                <rect x="2" y="14" width="8" height="8"/><rect x="14" y="14" width="8" height="8"/>
+              </svg>
+            </button>
+            <button type="button" aria-label="List view" title="List view" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="projects" id="gallery">
+          <!-- ADD A PROJECT
+               Copy the block from <a to </a> below and paste it outside this
+               comment, anywhere inside the gallery. Use one block per house.
+               Set data-style to "modern", "classic" or "modern classic".
+               All includes every house once, in the order you put them here.
+               Change the link, image, alt text, house name and description.
+
+          <a class="project" data-style="modern" href="new-house.html">
+            <span class="cover"><img src="images/new-house.jpg" alt="Describe the photograph" loading="lazy"></span>
+            <div class="caption">
+              <h3>New House</h3>
+              <p>Write a short description of the house here.</p>
+            </div>
+          </a>
+          -->
+
+          <a class="project" data-style="modern classic" href="stillwater/presentational.html" target="_blank">
+            <span class="cover"><img src="images/stillwater.webp" alt="Glass walls and deep eaves beside Stillwater’s long pool, looking across the lawn."></span>
+            <div class="caption">
+              <h3>Stillwater</h3>
+              <p>A low courtyard house with a long pool beside the dining room. Morning light crosses the water before it reaches the table.</p>
+            </div>
+          </a>
+
+          <a class="project" data-style="modern classic" href="meridian/presentational.html" target="_blank">
+            <span class="cover"><img src="images/meridian.webp" alt="Meridian’s upper floor extends over the terrace, reflected in the pool at dusk."></span>
+            <div class="caption">
+              <h3>Meridian</h3>
+              <p>Between meadow and water, a house of oak and glass unfolds over three levels. Four bedrooms open onto the south terrace.</p>
+            </div>
+          </a>
+        </div>
+      </section>
     </main>
     <footer>
-        <p class="visualized">&copy; 2025 Contemporary Plans</p>
-        <p class="visualized"><a href="#">↑</a></p>
+      <span>© Contemporary Plans</span>
+      <a href="#top">Back to top</a>
     </footer>
-    <script type="text/javascript" src="script.js"></script>    
+  </div>
+
+  <script>
+    // The filter and project links work without JavaScript.
+    const gallery = document.querySelector('#gallery');
+    const [gridButton, listButton] = document.querySelectorAll('.views button');
+
+    function setList(list) {
+      gallery.classList.toggle('list', list);
+      listButton.setAttribute('aria-pressed', String(list));
+      gridButton.setAttribute('aria-pressed', String(!list));
+      try { sessionStorage.setItem('cp-layout', list ? 'list' : 'grid'); } catch {}
+    }
+    gridButton.onclick = () => setList(false);
+    listButton.onclick = () => setList(true);
+    try { setList(sessionStorage.getItem('cp-layout') === 'list'); } catch {}
+
+    document.querySelector('.views').hidden = false;
+  </script>
 </body>
 </html>

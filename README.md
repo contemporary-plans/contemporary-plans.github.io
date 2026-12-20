@@ -1,1 +1,0 @@
-# contemporary-plans.github.io
